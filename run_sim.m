@@ -16,6 +16,8 @@ x_0 = [0.5 1 1 ...
     -0.001 0 0]; % slight curve
 
 if observer.tracking_flag == 1 %output regulation controller
+    x_0 = x_0*0; 
+    x_0(1:2) = [1,0]; %behaves badly if this isnt the initial condition
     ex_0 = zeros(1,7);
     xc_0 = zeros(1,26);
     x0 = [x_0 ex_0 xc_0];
@@ -35,13 +37,13 @@ end
 u_eq = [m*g 0 0 0]';
 f = @(t,x) (quad_dynamics_inertial(t,x,u_eq,generate_wind(t),params,F,observer));
 
-tend = 10;
+tend = 10; % SET THE RUNTIME HERE; dont recommend running H2 for more than 10s
 opts = odeset('Stats','on');
-[t,y] = ode45(f,[0, tend],x0,opts); % y in NED inertial coordinates
+[t,y] = ode45(f,[0, tend],x0,opts);
 
 %% Visualize data
 close all;
-visualize(t,y)
+visualize(t,y,observer.tracking_flag)
 
 %% local function
 function [wind] = generate_wind(t)

@@ -1,14 +1,15 @@
-function visualize(t,y)
+function visualize(t,y,flag)
 % toggles
-f1 = 0;
+f1 = 1;
 f2 = 1;
-f3 = 0;
-f4 = 0;
+f3 = flag==0;
+f4 = flag==1;
 % visualization functions 
 R = diag([1 -1 -1]);
 y(:,1:3) = y(:,1:3)*R'; %convert to NWU
-% y(:,15) = -y(:,15); % ENABLE IF USING REF TRACKING
-
+if flag == 1
+y(:,15) = -y(:,15); % ENABLE IF USING REF TRACKING
+end
 endpoints = [y(1,1:3); y(end,1:3)];
 
 %% Set light theme
