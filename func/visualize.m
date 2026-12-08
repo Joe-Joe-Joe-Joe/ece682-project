@@ -1,13 +1,13 @@
 function visualize(t,y)
 % toggles
-f1 = 1;
+f1 = 0;
 f2 = 1;
 f3 = 0;
-f4 = 1;
+f4 = 0;
 % visualization functions 
 R = diag([1 -1 -1]);
 y(:,1:3) = y(:,1:3)*R'; %convert to NWU
-y(:,15) = -y(:,15);
+% y(:,15) = -y(:,15); % ENABLE IF USING REF TRACKING
 
 endpoints = [y(1,1:3); y(end,1:3)];
 
@@ -42,7 +42,7 @@ set(groot,'defaultLineLineWidth',1.5);
 set(groot,'defaultAxesLineWidth',1.0);
 
 %% plotting
-if f1
+if f1 % 3D position plot
 figure('Color','w','Position',[100 100 1750 900]);
 plot3(y(:,1),y(:,2),y(:,3));
 hold on;
@@ -86,7 +86,7 @@ legend("x","y","z")
 grid on
 end
 
-if f3
+if f3 % estimator tracking
     % -z(t) is exactly x_hat(7:9)
     e = y(:,7:9)-y(:,13:15);
     figure('Color','w','Position',[100 100 1750 900]);
@@ -97,7 +97,7 @@ if f3
     grid on
 end
 
-if f4
+if f4 % reference tracking
     e = y(:,[1, 2])-y(:,[13, 15]);
     r = y(:,[13, 15]);
     p = y(:, 1:2);
@@ -130,7 +130,7 @@ set(findall(gcf,'Type','ax'),'FontSize',16)
 
 %% export
 % figure(1)
-% exportgraphics(gcf,'/home/joe/Documents/ECE682/project/figures/full_state_fb_control_3d.png', 'Resolution',300);
+% exportgraphics(gcf,'/home/joe/Documents/ECE682/project/figures/h2_3d.png', 'Resolution',300);
 % figure(2)
-% exportgraphics(gcf,'/home/joe/Documents/ECE682/project/figures/full_state_fb_control.png','Resolution',300);
+% exportgraphics(gcf,'/home/joe/Documents/ECE682/project/figures/h2_state.png','Resolution',300);
 end

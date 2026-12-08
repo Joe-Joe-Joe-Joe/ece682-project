@@ -2,27 +2,31 @@ params = [0.547, 0.0033, 0.0033, 0.0058, 9.81]; % numerical params from Dong et 
 m = params(1);
 g = params(5);
 wind = zeros(6,1);
+rng(0);
 
 data = load("F.mat");
 F = data.F;
-observer = data.observer ;
+observer = data.observer;
 
 %initial conditions
 % dynamics are 12 states
 x_0 = [0.5 1 1 ...
-    0.1 -0.1 pi ...
+    0 -0.01 0 ...
     0 0 0 ...
-    -0.001 0 0]*0; % slight curve
-x_0(1:2) = [1,0];
+    -0.001 0 0]; % slight curve
 
-if observer.tracking_flag
+if observer.tracking_flag == 1 %output regulation controller
     ex_0 = zeros(1,7);
     xc_0 = zeros(1,26);
     x0 = [x_0 ex_0 xc_0];
 
     x0(13) = 1; %r_x
     x0(16) = 6.25/10; %rdot_y
-else
+elseif observer.tracking_flag == 2 %H2 control
+    % H2 controller has 12 states
+    xc_0 = zeros(1,12);
+    x0 = [x_0 xc_0];
+else % min order obs controller
 % min obs is 3 states
 z_0 = [0 0 0]; 
 x0 = [x_0 z_0];
@@ -31,7 +35,7 @@ end
 u_eq = [m*g 0 0 0]';
 f = @(t,x) (quad_dynamics_inertial(t,x,u_eq,generate_wind(t),params,F,observer));
 
-tend = 40;
+tend = 10;
 opts = odeset('Stats','on');
 [t,y] = ode45(f,[0, tend],x0,opts); % y in NED inertial coordinates
 
